@@ -1,3 +1,5 @@
+_Dierickx Simon L2 28/11/2024_
+
 # Situation numéro 1 : 
 
 Le souci est que je ne sais pas depuis mon poste de direction faire un ping vers l'adresse www.google.com. (voir ci-dessous)
@@ -49,8 +51,77 @@ Il fonctionne bien !
 
 # Situation 2 : 
 
-Le souci est que depuis le poste client, je ne peux pas ping le réseau interne comme vu ci-dessous :  
+Le souci est que depuis le poste client, je ne peux pas ping le réseau interne (www.woodytoys.lab) comme vu ci-dessous :  
 
 ![image](https://github.com/user-attachments/assets/9bf664c6-d0cf-4130-8163-728feaa5b5a1)
+
+Ou encore ici dans wireshark : 
+
+![image](https://github.com/user-attachments/assets/caea242d-1719-4cdd-9e06-9447c3a41039)
+
+Cela indique une erreur cotée SOA, on va donc vérifier si le processus est bien lancé : 
+
+![image](https://github.com/user-attachments/assets/baf621c3-47e4-40b2-8ce5-11f9ba7a2096)
+
+Comme on peut voir, il est bien actif, regardons du côté du named.conf : 
+
+![image](https://github.com/user-attachments/assets/eb4ed5df-8833-498b-8d8b-6c77481d19ef)
+
+Il me semble qu'il y ait une erreur, le listen-on est configurée que pour une adresse locale qui tourne en boucle, ce qui empêche les clients d'accéder au service DNS
+
+On peut le voir dans le netstat -lntpu : 
+
+![image](https://github.com/user-attachments/assets/bced31b4-d0c2-454a-a60f-e4eee9b6a6bb)
+
+## Solutions : 
+— Modifier le listen-on dans le named.conf en any;
+- Restart du service avec la commande service named restart
+
+# Situation 3 : 
+
+Le client ne sait pas communiquer avec les réseaux intérieurs, mais peut communiquer avec Google en extérieur. 
+
+Voici la trace wireshark qui le démontre : 
+
+![image](https://github.com/user-attachments/assets/fa8ce207-5582-4353-8e73-30b03462f59c)
+
+On peut donc voir qu'avec la vérification de lancement de processus (ps -A) il est bien actif : 
+
+![image](https://github.com/user-attachments/assets/a22dceb8-f881-4b47-9856-571c97409cdb)
+
+On fait donc un dig pour vérifier si le SOA est bien configuré et il ne renvoie pas d'erreur (NOERROR) : 
+
+![image](https://github.com/user-attachments/assets/a10b5135-33c1-4169-9f42-ac90682605e8)
+
+On essaie donc un dig vers le resolver qui lui ne nous fait pas de cadeau en affichant une erreur (NXDOMAIN) : 
+
+![image](https://github.com/user-attachments/assets/bdc44cde-b6f9-4510-8ad5-71e88dd3da8b)
+
+On vérifie le named.conf dans le SOA qui ne présente pas d'erreur : 
+
+![image](https://github.com/user-attachments/assets/15505904-7c8e-4f02-9db8-17066e7b005a)
+
+Et on vérifie celui du resolveur qui montre un manquement de zone de type forward : 
+
+![image](https://github.com/user-attachments/assets/a6ceb04e-1fb0-439e-9397-9a7e25928c2b)
+
+
+Pour corriger l'erreur, il faut donc ajouter les instructions manquantes pour configurer les zones manquantes et redémarrer le processus. 
+
+Comme ceci : 
+
+![image](https://github.com/user-attachments/assets/ff6b79f5-835f-463d-b5dc-444b0afe3fea)
+
+On configure la zone woodytoys.lab
+
+et voici le résultat : 
+
+![image](https://github.com/user-attachments/assets/92b14c32-9a96-4cf1-aabc-3809bf3b0ea0)
+
+
+Le client peut ping en interne sans problème.
+
+
+
 
 
