@@ -9,6 +9,7 @@ J'ai essayé de faire un ping vers l'adresse 1.1.1.1 qui à fonctionné :
 ![image](https://github.com/user-attachments/assets/70b75399-ebed-4332-9112-e2ec32f052cc)
 
 Cependant, le souci est que je ne sais pas depuis mon poste de direction faire un ping vers l'adresse www.google.com. (voir ci-dessous)
+
 ![image](https://github.com/user-attachments/assets/f8f764d9-418c-437c-91bd-9f6b21943855)
 
 
