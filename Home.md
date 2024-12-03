@@ -1,8 +1,14 @@
-_Dierickx Simon L2 28/11/2024_
+_Dierickx Simon L2 03/12/2024_
 
 # Situation numéro 1 : 
 
-Le souci est que je ne sais pas depuis mon poste de direction faire un ping vers l'adresse www.google.com. (voir ci-dessous)
+Tout d'abord, j'ai lancé la simulation et ai démarré les serveurs avec les commandes **dhcpd **pour le serveur dhcp et **named **pour le soa et le resolver.
+
+J'ai essayé de faire un ping vers l'adresse 1.1.1.1 qui à fonctionné : 
+
+![image](https://github.com/user-attachments/assets/70b75399-ebed-4332-9112-e2ec32f052cc)
+
+Cependant, le souci est que je ne sais pas depuis mon poste de direction faire un ping vers l'adresse www.google.com. (voir ci-dessous)
 ![image](https://github.com/user-attachments/assets/f8f764d9-418c-437c-91bd-9f6b21943855)
 
 
@@ -14,13 +20,19 @@ Le souci est que je ne sais pas depuis mon poste de direction faire un ping vers
 
 Comme on peut voir, la direction reçoit bien l'adresse (192.168.0.12 avec le masque 255.255.255.0) ==> Pas le problème !
 
-2. je fais un dig vers le resolver pour voir si l'erreur vient de là : 
+2. J'ai réitéré la commande ping en essayant de voir les logs SOA et Resolver (**named -g**). 
+Comme on peut le voir, le resolveur à une erreur : (allow-query-cache did not match) 
+
+![image](https://github.com/user-attachments/assets/b7a9b9c0-2985-4246-8af4-cdbbd80d33a1)
+
+
+3. je fais un dig vers le resolver pour voir si l'erreur vient de là : 
 
 ![image](https://github.com/user-attachments/assets/dab3d0e7-cc0e-4f54-a2bf-de996220f1dc)
 
 Comme on peut voir, il y a une erreur grâce au REFUSED.
 
-3. J'ai également regardé sur wireshark pour voir d'où venait mon erreur : 
+4. J'ai également regardé sur wireshark pour voir d'où venait mon erreur : 
 
 ![image](https://github.com/user-attachments/assets/a261289a-4598-416c-a5b4-c480acc9458e)
 
@@ -29,6 +41,8 @@ On peut remarquer que le DNS renvoie une response Refused
 Suite à ça, j'ai inspecté le named.conf du resolver et y ai constaté une erreur : 
 
 ![image](https://github.com/user-attachments/assets/4474e13e-881e-4855-9da2-64afb473b2a5)
+
+Le souci vient du fait que le named.conf était mal configuré : 
 
 --> Ici l'erreur vient de l'allow-recursion, car son adresse est externe au réseau (192.168.1.0/24) et que nous faisons des demandes en 192.168.0.0 (adresse du réseau) 
 Pour corriger cette erreur, il faut donc faire une modification, pour ça j'utilise la commande "nano named.conf" : 
