@@ -92,6 +92,14 @@ J'essaye donc le ping en ayant les logs afin de déterminer mon erreur :
 
 ![image](https://github.com/user-attachments/assets/1aa084cc-364b-41ae-8bb2-4b702b218fc1)
 
+Ainsi qu'une vérification avec le netstat -nltpu : 
+
+![image](https://github.com/user-attachments/assets/38e1446a-6d31-4a75-9707-9ffb6e17496e)
+
+Les observations : 
+- Il existe plusieurs connexions sur l'adresse locale 127.0.0.1 sur différents ports, il peut donc y avoir un souci au niveau de l'interface.
+- 
+
 Comme on peut voir, il y a une erreur (network unreachable resolving). 
 J'essaie donc avec une trace Wireshark pour déterminer l'erreur : (Resolver)
 
