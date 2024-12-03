@@ -157,7 +157,16 @@ On test donc de ping en regardant les logs et on constate une erreur (network un
 
 Voici la trace wireshark qui le démontre : 
 
-![image](https://github.com/user-attachments/assets/fa8ce207-5582-4353-8e73-30b03462f59c)
+![image](https://github.com/user-attachments/assets/7234595c-1276-42c8-a444-29e74a0543e6)
+
+* DNS "No such name" : 
+- Les requêtes DNS qui sont envoyées par 192.168.0.10 à 192.168.0.2 échoue systématiquement.
+
+* ARP (address Resolution Protocol) : 
+- Les erreurs ARP montrent des requêtes répétées telles que : 
+"Who has 192.168.0.2? Tell 192.168.0.10"
+"Who has 192.168.0.254? Tell 192.168.0.2"
+--> Si une machine ne reçoit pas de réponse, ça peut signaler que le périphérique n'existe pas ou est mal configuré. 
 
 On peut donc voir qu'avec la vérification de lancement de processus (ps -A) il est bien actif : 
 
@@ -175,12 +184,14 @@ On vérifie le named.conf dans le SOA qui ne présente pas d'erreur :
 
 ![image](https://github.com/user-attachments/assets/15505904-7c8e-4f02-9db8-17066e7b005a)
 
-Et on vérifie celui du resolveur qui montre un manquement de zone de type forward : 
+Et on vérifie celui du resolveur qui montre un manquement de zone de type forward et par ailleur un fichier de zone asser faible : 
 
 ![image](https://github.com/user-attachments/assets/a6ceb04e-1fb0-439e-9397-9a7e25928c2b)
 
 
-Pour corriger l'erreur, il faut donc ajouter les instructions manquantes pour configurer les zones manquantes et redémarrer le processus. 
+Pour corriger l'erreur, il faut donc ajouter les instructions manquantes pour configurer les zones manquantes et redémarrer le processus.
+
+Les services www mail ne sont pas accessibles.
 
 Comme ceci : 
 
