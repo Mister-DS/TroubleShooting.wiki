@@ -97,8 +97,8 @@ Ainsi qu'une vérification avec le netstat -nltpu :
 ![image](https://github.com/user-attachments/assets/38e1446a-6d31-4a75-9707-9ffb6e17496e)
 
 Les observations : 
-- Il existe plusieurs connexions sur l'adresse locale 127.0.0.1 sur différents ports, il peut donc y avoir un souci au niveau de l'interface.
-- 
+- On peut observer que le processus named.conf est écouté sur plusieurs adresses (127.0.0.1, 192.168.0.2 et ::1) 
+- Le souci est également que l'adresse 127.0.0.1 est une adresse locale et donc n'écoute que les requêtes provenant de sa machine et non des autres.
 
 Comme on peut voir, il y a une erreur (network unreachable resolving). 
 J'essaie donc avec une trace Wireshark pour déterminer l'erreur : (Resolver)
