@@ -65,7 +65,13 @@ Il fonctionne bien !
 
 # Situation 2 : 
 
-Le souci est que depuis le poste client, je ne peux pas ping le réseau interne (www.woodytoys.lab) comme vu ci-dessous :  
+Tout d'abord, j'ai lancé la simulation et ai entamé les serveurs avec les commandes **dhcpd **pour le serveur dhcp et **named **pour le soa et le resolver.
+
+J'ai encore essayé mon ping 1.1.1.1 pour voir si tout fonctionnait (tout fonctionne).
+
+![image](https://github.com/user-attachments/assets/d1010e6f-6d05-40b3-8739-9d6cddf2f519)
+ 
+Cependant, le souci est que depuis le poste client, je ne peux pas ping le réseau interne (www.woodytoys.lab) comme vu ci-dessous :  
 
 ![image](https://github.com/user-attachments/assets/9bf664c6-d0cf-4130-8163-728feaa5b5a1)
 
@@ -81,19 +87,73 @@ Comme on peut voir, il est bien actif, regardons du côté du named.conf :
 
 ![image](https://github.com/user-attachments/assets/eb4ed5df-8833-498b-8d8b-6c77481d19ef)
 
-Il me semble qu'il y ait une erreur, le listen-on est configurée que pour une adresse locale qui tourne en boucle, ce qui empêche les clients d'accéder au service DNS
+J'essaye donc le ping en ayant les logs afin de déterminer mon erreur : 
+
+![image](https://github.com/user-attachments/assets/1aa084cc-364b-41ae-8bb2-4b702b218fc1)
+
+Comme on peut voir, il y a une erreur (network unreachable resolving). 
+J'essaie donc avec une trace Wireshark pour déterminer l'erreur : (Resolver)
+
+![image](https://github.com/user-attachments/assets/502b6120-8975-4601-8292-713f22249004)
+
+Analyse des logs de la trace :
+
+![image](https://github.com/user-attachments/assets/a3aef41a-778d-4745-88ec-9ccc24d6682e)
+
+
+* DNS "No such name" (erreur DNS) : 
+- Il y a de nombreuses requêtes DNS qui ne renvoient aucune réponse pour le domaine www.woodytoys.lab
+- Les erreurs concernent aussi bien les IPV4 (A) que les IPV6 (AAAA)
+
+* ICMP "Destination unreachable" (erreur Réseau) : 
+- Les lignes 17 et 18 nous montrent une erreur indiquant que l'adresse 192.168.0.3 a tenté d'atteindre le port 192.168.0.2, mais que celui-ci n'accepte pas de connexion sur ce port. 
+
+* ARP (Address Resolution Protocol) : 
+- Plusieurs requêtes sont répétitives telles que "Who has 192.168.0.2 ? Tell 192.168.0.3" pouvant indiquer une absence de réponse de 192.168.0.2 (Erreur de configuration).
+
+Je vais donc vérifier le fichier du SOA (named.conf) : 
+
+![image](https://github.com/user-attachments/assets/1927734c-633a-4a33-bcf3-f26bce3a01c3)
+
+
+Il me semble qu'il y ait une erreur, le listen-on est configurée que pour une adresse locale qui tourne en boucle, ce qui empêche les clients d'accéder au service DNS, ainsi qu'une erreur au niveau du allow-query.
 
 On peut le voir dans le netstat -lntpu : 
 
 ![image](https://github.com/user-attachments/assets/bced31b4-d0c2-454a-a60f-e4eee9b6a6bb)
 
+Les problèmes sont que le Resolver (192.168.0.2) est mal configuré et ne sait pas transmettre correctement au SOA (192.168.0.3).
+
+Le fichier de zone du SOA est soit inaccessible, soit mal configuré et donc entraine des erreurs dans les tentatives de résolutions.
+
+En conclusion, la communication entre le resolver et le SOA n'est pas correcte et donc empêche la résolution des noms de domaines (DNS)
+
 ## Solutions : 
-— Modifier le listen-on dans le named.conf en any;
+— Modifier le listen-on en ajoutant l'adresse du SOA : 
+
+![image](https://github.com/user-attachments/assets/f33b64c0-5226-41d2-b125-db8f0fc4aa9a)
+
+- Modification du allow-query en ajoutant le localhost et supprimant l'adresse : 
+
+![image](https://github.com/user-attachments/assets/5af321c0-3063-41ee-9add-008f2298d793)
+
 - Restart du service avec la commande service named restart
 
 # Situation 3 : 
 
-Le client ne sait pas communiquer avec les réseaux intérieurs, mais peut communiquer avec Google en extérieur. 
+Tout d'abord, j'ai lancé la simulation et ai entamé les serveurs avec les commandes **dhcpd **pour le serveur dhcp et **named **pour le soa et le resolver.
+
+Tout comme avant je ping 1.1.1.1 pour vérifier le fonctionnement ainsi que vers www.google.com :
+
+![image](https://github.com/user-attachments/assets/acfb123d-bf10-4470-80dc-5da4499775cd)
+
+Comme on peut le voir, il n'y a pas d'erreur. Cependant, le client ne sait pas communiquer avec les réseaux intérieurs : 
+
+![image](https://github.com/user-attachments/assets/cd283dfa-6935-4d83-8a11-637e1be4f191)
+
+On test donc de ping en regardant les logs et on constate une erreur (network unreachable resolving) : 
+
+![image](https://github.com/user-attachments/assets/9c985315-59e5-4eb4-89fe-9825210ed448)
 
 Voici la trace wireshark qui le démontre : 
 
