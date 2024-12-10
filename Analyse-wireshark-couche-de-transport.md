@@ -24,28 +24,41 @@ Cette analyse est basée sur une capture réseau réalisée avec Wireshark sur u
   - Taille de fenêtre (`Window Size`) : Variable, indiquant la capacité de réception.
 
 - **Capture illustrée :** 
-  ![TCP Screenshot](screenshot-tcp.png)
+  ![image](https://github.com/user-attachments/assets/a8955aba-0b76-4f65-aa80-f102de793ebd)
 
 ### Transmission UDP
 
-**Numéro de trame UDP analysée** : 
+## Analyse de la trame UDP
 
-- **Protocole au-dessus d’UDP** : 
-  Exemples fréquents incluent **DNS**, **DHCP** ou **SNMP**, utilisés pour des communications rapides avec une faible surcharge.
+### Informations générales sur la trame
 
-- **Champs d’en-tête UDP** : 
-  - **Port source et destination** : Identifient les applications communicantes.
-  - **Longueur** : Taille totale du paquet UDP, incluant les données.
-  - **Checksum** : Validité des données.
+- **Taille sur le fil** : 93 octets (744 bits)
+- **Taille capturée** : 93 octets
+- **Interface** : \Device\NPF...
+- **Protocole analysé** : DNS (requête AAAA)
 
-- **Pourquoi UDP ?** 
-  - Moins de surcharge comparée à TCP.
-  - Pas de gestion de connexions ni de retransmissions.
+---
 
-- **Capture illustrée :** 
-  ![UDP Screenshot](screenshot-udp.png)
+### En-tête Ethernet II
+- **Source MAC** : `HonHaiPrecis_94:ab:0f (80:2b:f9:94:ab:0f)`
+- **Destination MAC** : `MS-NLB-PhysServer-16_18:43 (02:1a:1b:16:18:43)`
+- **Type** : IPv6 (0x86dd)
 
-## Perte de paquets et retransmission
-**Perte observée** : Pas de photo dans cette capture.
+---
+
+### En-tête IPv6
+- **Adresse source** : `2a02:2788:11c4:2b3:694b:f502:2afe:d728`
+- **Adresse destination** : `2a02:2788:fff0:7::3`
+- **Protocole suivant** : UDP
+
+---
+
+### En-tête UDP
+- **Port source** : 62165
+- **Port destination** : 53 (DNS)
+- **Longueur totale** : 39 octets
+- **Checksum** : `0xc414` (non vérifié)
+
+```
 
 Si une perte de paquet est visible, elle se manifeste par une retransmission de trame TCP avec le même numéro de séquence. Cette retransmission peut être analysée en observant les délais et les réponses du destinataire.
