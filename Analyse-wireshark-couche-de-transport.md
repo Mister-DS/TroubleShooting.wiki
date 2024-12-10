@@ -59,6 +59,7 @@ Cette analyse est basée sur une capture réseau réalisée avec Wireshark sur u
 - **Longueur totale** : 39 octets
 - **Checksum** : `0xc414` (non vérifié)
 
+Si une perte de paquet est visible, elle se manifeste par une retransmission de trame TCP avec le même numéro de séquence. Cette retransmission peut être analysée en observant les délais et les réponses du destinataire.
+
 ```
 
-Si une perte de paquet est visible, elle se manifeste par une retransmission de trame TCP avec le même numéro de séquence. Cette retransmission peut être analysée en observant les délais et les réponses du destinataire.
